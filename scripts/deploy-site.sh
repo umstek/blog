@@ -64,6 +64,9 @@ for path in / /rss.xml /posts/ /archives/; do
     --write-out '%{http_code} %{redirect_url}' "https://$host$path")
   if [[ "$response" == "200 " ]]; then
     echo "Verified https://$host$path"
+  elif [[ "$environment" == staging &&
+    "$response" == "302 https://"*.cloudflareaccess.com/cdn-cgi/access/login/* ]]; then
+    echo "Cloudflare Access sign-in verified for https://$host$path"
   else
     echo "Unexpected edge response for https://$host$path" >&2
     exit 1
