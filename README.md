@@ -16,7 +16,7 @@ This is a from-scratch rebuild. The previous site (an AstroPaper fork) lives on 
 - **Comments:** [Giscus](https://giscus.app) (GitHub Discussions)
 - **Math:** [KaTeX](https://katex.org)
 - **OG images:** [Takumi](https://astro.build/integrations) (build-time, per-post)
-- **Language:** TypeScript (strict), Node 24
+- **Language:** TypeScript (strict), Node 26
 - **Package manager:** [Bun](https://bun.sh)
 
 ## Commands
