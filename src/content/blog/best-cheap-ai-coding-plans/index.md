@@ -164,7 +164,7 @@ With that gone, here's the stack I've landed on for now:
 
 - **Command Code Go (\$1/month):** Too cheap not to keep around.
 - **OpenCode Go (\$10/month):** My main cheap-token workhorse with no harness lock-in.
-- **Claude Code Pro (\$20/month):** Paid for by my office, which handles the heavy lifting and architecture work.
+- **Claude Code Pro (\$20/month):** Paid for by my office, and it handles almost all of my office work anyway since I can't use suspicious models there.
 - **Google AI Pro (Black Friday annual deal):** Paid roughly 32,500 LKR (~\$100/year) to lock in the Black Friday promo, which finally gave me an excuse to cancel the \$20/month ChatGPT Plus plan I was paying for.
 
 Out of pocket, that puts me at roughly \$20/month total for a mix of frontier and high-volume models—still nowhere near the insanity of the old \$3 GLM plan, but about as close as you can get right now.
