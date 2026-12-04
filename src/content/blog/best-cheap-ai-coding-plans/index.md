@@ -134,6 +134,12 @@ Even after digging through every dirt-cheap arbitrage plan above, you still have
 
 On raw token-burning volume per dollar, Z.ai, OpenDesign Go, OpenCode Go, and Mistral Vibe crush Claude. But on **actual engineering output per dollar**, Claude Code is still the best value—especially if you use Claude as the architect/orchestrator and offload the repetitive grunt work to one of the cheap plans above. Fixing a nasty bug in 2 turns on Claude beats babysitting a cheap model in a retry loop for two hours. And if you're already paying for Anthropic API usage, the \$100/\$200 Max/Ultra tiers basically refund their own subscription price in API credits.
 
+## Why Not Just Self-Host?
+
+Whenever cheap coding plans come up, someone inevitably suggests buying hardware and running open-weight models locally. On paper it feels "free" once you own the box—until you actually run the numbers. Small models that fit on a single consumer GPU are fine for tab-complete, not for multi-file agentic loops. To run a real coding heavyweight (the GLM-5.x / DeepSeek V4 / Kimi class) at tolerable speed with a 100k+ token context window and KV cache, you're not buying a \$600 card—you're looking at a **\$4,000–\$10,000+** high-RAM Mac Studio or multi-GPU rig. Depreciate a \$5,000 setup over three years and you're already paying **~\$140/month** before you even flip the power switch, and that's assuming the rig doesn't become obsolete faster as open models keep getting bigger.
+
+Then add electricity (a multi-GPU box pulling 500–800W under load is brutal if you're on tiered tariffs), cooling, and the brutal reality of single-user utilization: your hardware sits idle 16+ hours a day while cloud providers batch thousands of users across the same silicon and sell you subsidized \$10/month pools below cost. Self-hosting makes sense for strict privacy, air-gapped work, or just because you enjoy tinkering with local hardware—not for saving money. *(That's worth its own proper TCO breakdown later, but the short version is: if you're trying to be cheap, rent the subsidized cloud pools.)*
+
 ## Quick-Reference Cheat Sheet
 
 | Plan | Entry Price | What You Actually Get | The Catch | Verdict |
@@ -152,4 +158,4 @@ On raw token-burning volume per dollar, Z.ai, OpenDesign Go, OpenCode Go, and Mi
 
 ---
 
-This article has mostly been hand-written, because none of these stupid models could match my writing style.
+~~This article has mostly been hand-written, because none of these stupid models could match my writing style.~~ Update: Gemini Neon actually managed to pull it off.
