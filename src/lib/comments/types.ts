@@ -22,6 +22,7 @@ export interface Comment {
   /** True when the `ec_client` cookie marks the viewer as the author. */
   isOwner: boolean;
   isAdmin: boolean;
+  deleted?: boolean;
   reactions: ReactionSummary;
 }
 

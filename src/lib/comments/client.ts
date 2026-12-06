@@ -563,7 +563,7 @@ function renderCommentList(state: CommentsState): void {
   // subtree is discarded.
   unmountTurnstileIn(state.listEl);
   state.listEl.replaceChildren();
-  const total = state.comments.length;
+  const total = state.comments.filter((c) => !c.deleted).length;
   state.countEl.textContent = total > 0 ? `(${total})` : '';
   const tree = buildTree(state.comments);
   if (tree.length === 0) {
@@ -589,6 +589,17 @@ function buildCommentArticle(state: CommentsState, node: CommentNode): HTMLEleme
   const comment = node.comment;
   const article = el('article', 'comment');
   article.dataset.commentId = comment.id;
+
+  if (comment.deleted) {
+    const placeholder = el('p', 'text-sm italic text-text-muted', '[deleted]');
+    article.append(placeholder);
+    if (node.children.length > 0) {
+      const children = el('div', 'mt-3 space-y-4 border-l border-border pl-4 sm:pl-5');
+      for (const child of node.children) children.append(buildCommentArticle(state, child));
+      article.append(children);
+    }
+    return article;
+  }
 
   // ---- Header: author, badges, timestamp, edited marker ----
   const header = el('div', 'flex flex-wrap items-center gap-x-2 gap-y-1');
@@ -786,7 +797,16 @@ function buildDeleteConfirm(
         `${state.commentsUrl}/${encodeURIComponent(comment.id)}`,
         'DELETE',
       );
-      state.comments = state.comments.filter((c) => c.id !== comment.id);
+      const hasChildren = state.comments.some((c) => c.parentId === comment.id);
+      if (hasChildren) {
+        state.comments = state.comments.map((c) =>
+          c.id === comment.id
+            ? { ...c, author: '[deleted]', body: '', isOwner: false, isAdmin: false, deleted: true }
+            : c,
+        );
+      } else {
+        state.comments = state.comments.filter((c) => c.id !== comment.id);
+      }
       close();
       renderCommentList(state);
     } catch (err) {
