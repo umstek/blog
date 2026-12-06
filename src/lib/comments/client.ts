@@ -597,9 +597,6 @@ function buildCommentArticle(state: CommentsState, node: CommentNode): HTMLEleme
   if (comment.isAdmin) {
     header.append(el('span', CLASS.badge, 'Author'));
   }
-  if (comment.status && comment.status !== 'approved') {
-    header.append(el('span', CLASS.badgeMuted, 'Pending'));
-  }
   const time = el('time', 'text-xs text-text-muted', relativeTime(comment.createdAt));
   time.dateTime = new Date(comment.createdAt).toISOString();
   time.title = fullTime(comment.createdAt);

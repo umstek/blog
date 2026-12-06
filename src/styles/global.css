@@ -411,6 +411,7 @@ a:hover {
  * design and links keep the underlined accent treatment.
  */
 .comment-body {
+  margin-top: 0.5rem;
   font-size: 0.95rem;
   line-height: 1.7;
   color: var(--color-text);
@@ -430,6 +431,15 @@ a:hover {
   margin: 0.625rem 0;
   padding-left: 1.5rem;
 }
+.comment-body :where(ul) {
+  list-style-type: disc;
+}
+.comment-body :where(ul ul) {
+  list-style-type: circle;
+}
+.comment-body :where(ol) {
+  list-style-type: decimal;
+}
 .comment-body :where(li) {
   margin: 0.25rem 0;
 }
@@ -448,6 +458,7 @@ a:hover {
   font-size: 0.875em;
 }
 .comment-body :where(pre) {
+  margin: 0.625rem 0;
   background-color: var(--color-bg-subtle);
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
