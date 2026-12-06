@@ -13,7 +13,7 @@ This is a from-scratch rebuild. The previous site (an AstroPaper fork) lives on 
 - **Styling:** [Tailwind CSS](https://tailwindcss.com) v4
 - **Content:** Markdown + MDX via Astro content collections
 - **Search:** [Pagefind](https://pagefind.app) (build-time index)
-- **Comments:** [Giscus](https://giscus.app) (GitHub Discussions)
+- **Comments:** [edge-comments](https://comments.umstek.com) (self-hosted, Cloudflare Turnstile verified)
 - **Math:** [KaTeX](https://katex.org)
 - **OG images:** [Takumi](https://astro.build/integrations) (build-time, per-post)
 - **Language:** TypeScript (strict), Node 26
