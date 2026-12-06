@@ -403,6 +403,70 @@ a:hover {
 }
 
 /*
+ * Comment bodies (edge-comments). Rendered from sanitized Markdown (see
+ * src/lib/comments/markdown.ts) — only p, br, strong, em, del, code, pre,
+ * blockquote, ul, ol, li and a can appear here. Styled as a compact prose
+ * variant mapped to the theme tokens, so light/dark and every font theme
+ * stay consistent. Content is untrusted UGC: text colors are muted by
+ * design and links keep the underlined accent treatment.
+ */
+.comment-body {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+.comment-body > :first-child {
+  margin-top: 0;
+}
+.comment-body > :last-child {
+  margin-bottom: 0;
+}
+.comment-body :where(p) {
+  margin-top: 0.625rem;
+  margin-bottom: 0.625rem;
+}
+.comment-body :where(ul, ol) {
+  margin: 0.625rem 0;
+  padding-left: 1.5rem;
+}
+.comment-body :where(li) {
+  margin: 0.25rem 0;
+}
+.comment-body :where(blockquote) {
+  margin: 0.625rem 0;
+  border-left: 3px solid var(--color-border);
+  padding-left: 1rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+.comment-body :where(:not(pre) > code) {
+  background-color: var(--color-bg-subtle);
+  border-radius: 0.25rem;
+  padding: 0.15em 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.comment-body :where(pre) {
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.comment-body :where(a) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+.comment-body :where(a:hover) {
+  text-decoration-thickness: 2px;
+}
+
+/*
  * Theme-scoped component styling.
  *
  * Components carry a few semantic hooks that themes restyle:
