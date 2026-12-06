@@ -151,18 +151,22 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 const CLASS = {
   input:
-    'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted',
+    'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted focus:border-accent focus:outline-none',
   button:
-    'rounded-md border border-border px-3 py-1.5 text-sm font-medium text-text hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50',
+    'rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text transition-colors hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50',
   buttonPrimary:
-    'rounded-md border border-transparent bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50',
+    'rounded-md border border-transparent bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50',
   buttonDanger:
-    'rounded-md border border-border px-3 py-1.5 text-sm font-medium text-accent hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50',
+    'rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-accent transition-colors hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50',
+  actionLink:
+    'text-xs font-medium text-text-muted transition-colors hover:text-text focus:outline-none focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50',
+  actionLinkDanger:
+    'text-xs font-medium text-text-muted transition-colors hover:text-accent focus:outline-none focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50',
   badge:
-    'rounded-full border border-accent px-2 py-0.5 text-xs font-medium text-accent',
+    'rounded-full border border-accent px-2 py-0.5 text-[11px] font-medium leading-none text-accent',
   badgeMuted:
-    'rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text-muted',
-  status: 'text-sm',
+    'rounded-full border border-border px-2 py-0.5 text-[11px] font-medium leading-none text-text-muted',
+  status: 'text-sm text-text-muted',
   statusError: 'text-sm text-accent',
 } as const;
 
@@ -284,7 +288,12 @@ interface ReactionScope {
   commentId?: string;
 }
 
-function createReactionsBar(scope: ReactionScope, reactionsUrl: string): HTMLElement {
+interface ReactionsBarHandle {
+  el: HTMLElement;
+  sync(): void;
+}
+
+function createReactionsBar(scope: ReactionScope, reactionsUrl: string): ReactionsBarHandle {
   const bar = el('div', 'flex flex-wrap items-center gap-1.5');
   const buttons = new Map<string, HTMLButtonElement>();
   const counts = new Map<string, HTMLElement>();
@@ -303,10 +312,13 @@ function createReactionsBar(scope: ReactionScope, reactionsUrl: string): HTMLEle
         'aria-label',
         `${REACTION_LABELS[emoji] ?? emoji} — ${total} so far. You ${active ? 'have' : "haven't"} reacted.`,
       );
-      count.textContent = total > 0 ? String(total) : '0';
+      count.textContent = total > 0 ? String(total) : '';
+      count.hidden = total === 0;
       btn.className =
-        'flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ' +
-        (active ? 'border-accent bg-bg-subtle text-accent' : 'border-border text-text-muted hover:bg-bg-subtle');
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm leading-none transition-colors disabled:cursor-not-allowed disabled:opacity-50 ' +
+        (active
+          ? 'border-accent bg-bg-subtle text-accent'
+          : 'border-border bg-surface text-text-muted hover:bg-bg-subtle hover:text-text');
     }
   };
 
@@ -349,7 +361,7 @@ function createReactionsBar(scope: ReactionScope, reactionsUrl: string): HTMLEle
   }
 
   sync();
-  return bar;
+  return { el: bar, sync };
 }
 
 /* ------------------------------------------------------------------ */
@@ -378,11 +390,12 @@ function buildCommentForm(opts: {
   cancelLabel?: string;
   onCancel?: () => void;
 }): CommentFormHandle {
-  const form = el('form', 'space-y-3');
+  const form = el('form', 'space-y-3 rounded-lg border border-border bg-bg-subtle/40 p-4');
 
   // Name (optional, capped at 80 chars).
+  const nameField = el('div', 'max-w-xs space-y-1');
   const nameId = uid('name');
-  const nameLabel = el('label', 'block text-sm font-medium text-text', 'Name (optional)');
+  const nameLabel = el('label', 'block text-xs font-medium text-text-muted', 'Name (optional)');
   nameLabel.setAttribute('for', nameId);
   const nameInput = el('input', CLASS.input);
   nameInput.id = nameId;
@@ -390,23 +403,26 @@ function buildCommentForm(opts: {
   nameInput.maxLength = AUTHOR_MAX;
   nameInput.autocomplete = 'name';
   nameInput.placeholder = 'Anonymous';
+  nameField.append(nameLabel, nameInput);
 
   // Message (required, capped at 10,000 chars, Markdown allowed).
+  const bodyField = el('div', 'space-y-1');
   const bodyId = uid('body');
-  const bodyLabel = el('label', 'block text-sm font-medium text-text', 'Message');
+  const bodyLabel = el('label', 'block text-xs font-medium text-text-muted', 'Comment');
   bodyLabel.setAttribute('for', bodyId);
   const bodyInput = el('textarea', CLASS.input);
   bodyInput.id = bodyId;
   bodyInput.name = 'body';
   bodyInput.required = true;
   bodyInput.maxLength = BODY_MAX;
-  bodyInput.rows = 4;
+  bodyInput.rows = 3;
   bodyInput.placeholder = 'Write a comment…';
   const hint = el(
     'p',
     'text-xs text-text-muted',
-    'Markdown is supported: **bold**, *italic*, `code`, > quotes, lists and links.',
+    'Markdown supported: **bold**, *italic*, `code`, > quotes, lists and links.',
   );
+  bodyField.append(bodyLabel, bodyInput, hint);
 
   // Honeypot: visually hidden, unfocusable, aria-hidden. Humans never see
   // it; bots that fill it in get recorded by the API.
@@ -423,39 +439,31 @@ function buildCommentForm(opts: {
   honeyInput.autocomplete = 'off';
   honeyInput.setAttribute('aria-hidden', 'true');
 
-  // Explicit Turnstile widget slot.
+  // Explicit Turnstile widget slot + submit actions on one aligned row.
   const turnstile = el('div', 'min-h-[65px]');
   turnstile.setAttribute('aria-label', 'Spam check');
 
   const submit = el('button', CLASS.buttonPrimary, opts.submitLabel);
   submit.type = 'submit';
 
-  const row = el('div', 'flex flex-wrap items-center gap-2');
-  row.append(submit);
+  const buttons = el('div', 'flex flex-wrap items-center gap-2');
   if (opts.onCancel) {
     const cancel = el('button', CLASS.button, opts.cancelLabel ?? 'Cancel');
     cancel.type = 'button';
     cancel.addEventListener('click', opts.onCancel);
-    row.append(cancel);
+    buttons.append(cancel);
   }
+  buttons.append(submit);
+
+  const footer = el('div', 'flex flex-wrap items-center justify-between gap-3 pt-1');
+  footer.append(turnstile, buttons);
 
   const status = el('p');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
   status.className = CLASS.status;
 
-  form.append(
-    nameLabel,
-    nameInput,
-    bodyLabel,
-    bodyInput,
-    hint,
-    honeyLabel,
-    honeyInput,
-    turnstile,
-    row,
-    status,
-  );
+  form.append(nameField, bodyField, honeyLabel, honeyInput, footer, status);
 
   let turnstileMounted = false;
   const handle: CommentFormHandle = {
@@ -546,6 +554,8 @@ interface CommentsState {
   listEl: HTMLElement;
   loadMoreBtn: HTMLButtonElement;
   listStatus: HTMLElement;
+  countEl: HTMLElement;
+  syncThreadReactions(): void;
 }
 
 function renderCommentList(state: CommentsState): void {
@@ -553,6 +563,8 @@ function renderCommentList(state: CommentsState): void {
   // subtree is discarded.
   unmountTurnstileIn(state.listEl);
   state.listEl.replaceChildren();
+  const total = state.comments.length;
+  state.countEl.textContent = total > 0 ? `(${total})` : '';
   const tree = buildTree(state.comments);
   if (tree.length === 0) {
     const empty = el(
@@ -562,11 +574,12 @@ function renderCommentList(state: CommentsState): void {
     );
     state.listEl.append(empty);
   } else {
-    const appendNode = (node: CommentNode, parent: HTMLElement) => {
-      parent.append(buildCommentArticle(state, node));
-    };
-    const top = el('div', 'space-y-6');
-    for (const node of tree) appendNode(node, top);
+    const top = el('div', 'divide-y divide-border');
+    for (const node of tree) {
+      const item = buildCommentArticle(state, node);
+      item.classList.add('py-4', 'first:pt-0');
+      top.append(item);
+    }
     state.listEl.append(top);
   }
   state.loadMoreBtn.hidden = state.nextCursor === null;
@@ -599,20 +612,8 @@ function buildCommentArticle(state: CommentsState, node: CommentNode): HTMLEleme
   const body = el('div', 'comment-body');
   body.innerHTML = renderCommentMarkdown(comment.body);
 
-  // ---- Per-comment reactions ----
-  const reactionBar = createReactionsBar(
-    {
-      get: () => comment.reactions ?? { counts: {}, viewer: [] },
-      set: (summary) => {
-        comment.reactions = summary;
-      },
-      commentId: comment.id,
-    },
-    state.reactionsUrl,
-  );
-
   // ---- Actions + inline slot (reply form / edit form / delete confirm) ----
-  const actions = el('div', 'flex flex-wrap items-center gap-2');
+  const actions = el('div', 'mt-2 flex flex-wrap items-center gap-3');
   const slot = el('div', 'mt-3 space-y-3');
   slot.hidden = true;
 
@@ -627,7 +628,7 @@ function buildCommentArticle(state: CommentsState, node: CommentNode): HTMLEleme
     slot.hidden = true;
   };
 
-  const replyBtn = el('button', CLASS.button, 'Reply');
+  const replyBtn = el('button', CLASS.actionLink, 'Reply');
   replyBtn.type = 'button';
   replyBtn.setAttribute('aria-expanded', 'false');
   replyBtn.addEventListener('click', () => {
@@ -663,7 +664,7 @@ function buildCommentArticle(state: CommentsState, node: CommentNode): HTMLEleme
   actions.append(replyBtn);
 
   if (comment.isOwner) {
-    const editBtn = el('button', CLASS.button, 'Edit');
+    const editBtn = el('button', CLASS.actionLink, 'Edit');
     editBtn.type = 'button';
     editBtn.addEventListener('click', () => {
       if (!slot.hidden && slot.dataset.mode === 'edit') {
@@ -676,7 +677,7 @@ function buildCommentArticle(state: CommentsState, node: CommentNode): HTMLEleme
     });
     actions.append(editBtn);
 
-    const deleteBtn = el('button', CLASS.buttonDanger, 'Delete');
+    const deleteBtn = el('button', CLASS.actionLinkDanger, 'Delete');
     deleteBtn.type = 'button';
     deleteBtn.addEventListener('click', () => {
       if (!slot.hidden && slot.dataset.mode === 'delete') {
@@ -689,11 +690,11 @@ function buildCommentArticle(state: CommentsState, node: CommentNode): HTMLEleme
     actions.append(deleteBtn);
   }
 
-  article.append(header, body, reactionBar, actions, slot);
+  article.append(header, body, actions, slot);
 
   // ---- Children: indented, guide line on the left ----
   if (node.children.length > 0) {
-    const children = el('div', 'mt-4 space-y-6 border-l border-border pl-4 sm:pl-5');
+    const children = el('div', 'mt-4 space-y-4 border-l border-border pl-4 sm:pl-5');
     for (const child of node.children) children.append(buildCommentArticle(state, child));
     article.append(children);
   }
@@ -885,7 +886,8 @@ async function fetchComments(state: CommentsState, cursor?: string): Promise<voi
   }
   state.comments.sort((a, b) => a.createdAt - b.createdAt);
   state.nextCursor = data.nextCursor;
-  state.threadReactions = data.reactions;
+  state.threadReactions = data.reactions ?? { counts: {}, viewer: [] };
+  state.syncThreadReactions();
 }
 
 /** Initialize the comments section. Called once, on first view. */
@@ -895,11 +897,16 @@ export async function initComments(root: HTMLElement): Promise<void> {
   const commentsUrl = `${apiBase}/${COMMENTS_CONFIG.site}${thread}/comments`;
   const reactionsUrl = `${apiBase}/${COMMENTS_CONFIG.site}${thread}/reactions`;
 
-  // Remove the static placeholder; keep the <h2>Comments</h2> heading.
+  // Remove the static placeholder; enhance the existing <h2>Comments</h2>.
   root.querySelector('[data-comments-placeholder]')?.remove();
+  const heading = root.querySelector('h2');
+  const countEl = el('span', 'ml-1.5 text-sm font-normal text-text-muted');
+  heading?.append(countEl);
 
-  const wrapper = el('div', 'mt-4 space-y-8');
+  const wrapper = el('div', 'mt-4 space-y-6');
   root.append(wrapper);
+
+  let threadBar: ReactionsBarHandle | null = null;
 
   const state: CommentsState = {
     root,
@@ -912,12 +919,14 @@ export async function initComments(root: HTMLElement): Promise<void> {
     listEl: el('div'),
     loadMoreBtn: el('button', CLASS.button, 'Load more comments'),
     listStatus: el('p'),
+    countEl,
+    syncThreadReactions() {
+      threadBar?.sync();
+    },
   };
 
   /* ---- Post-level reactions ---- */
-  const reactionsSection = el('div', 'space-y-2');
-  reactionsSection.append(el('h3', 'text-sm font-medium text-text', 'Reactions'));
-  const threadBar = createReactionsBar(
+  threadBar = createReactionsBar(
     {
       get: () => state.threadReactions,
       set: (summary) => {
@@ -926,28 +935,23 @@ export async function initComments(root: HTMLElement): Promise<void> {
     },
     reactionsUrl,
   );
-  reactionsSection.append(threadBar);
-  wrapper.append(reactionsSection);
+  wrapper.append(threadBar.el);
 
   /* ---- New comment form ---- */
-  const formSection = el('div', 'space-y-3');
-  formSection.append(el('h3', 'text-base font-semibold text-text', 'Leave a comment'));
   const mainForm = buildCommentForm({ submitLabel: 'Post comment' });
   submitCommentFrom(state, mainForm, null, () => undefined);
-  formSection.append(mainForm.form);
-  wrapper.append(formSection);
+  wrapper.append(mainForm.form);
   mainForm.ensureTurnstile();
 
   /* ---- Comment list ---- */
   const listSection = el('div', 'space-y-4');
-  listSection.append(el('h3', 'text-base font-semibold text-text', 'Discussion'));
 
   state.listStatus.setAttribute('role', 'status');
   state.listStatus.setAttribute('aria-live', 'polite');
   state.listStatus.className = CLASS.status;
   state.listStatus.textContent = 'Loading comments…';
 
-  state.listEl = el('div', 'space-y-6');
+  state.listEl = el('div');
   listSection.append(state.listEl, state.listStatus);
 
   state.loadMoreBtn.type = 'button';
@@ -971,9 +975,9 @@ export async function initComments(root: HTMLElement): Promise<void> {
   wrapper.append(listSection);
 
   /* ---- Attribution ---- */
-  const powered = el('p', 'text-xs text-text-muted');
+  const powered = el('p', 'pt-2 text-xs text-text-muted');
   const poweredLink = el('a', 'hover:underline', 'Powered by edge-comments');
-  poweredLink.href = COMMENTS_CONFIG.prodApi;
+  poweredLink.href = 'https://github.com/umstek/edge-comments';
   poweredLink.target = '_blank';
   poweredLink.rel = 'noopener noreferrer';
   powered.append(poweredLink);
